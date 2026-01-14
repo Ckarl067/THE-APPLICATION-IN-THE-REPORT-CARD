@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Techno Card</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f7f7f7;
+        margin: 0;
+        padding: 20px;
+    }
+
+    /* Centered login box */
+    #loginBox {
+        max-width: 350px;
+        margin: 80px auto;
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+
+    #loginBox h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    input, button {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        background: #007bff;
+        color: white;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    button:hover {
+        background: #0056b3;
+    }
+
+    /* Main container hidden until login */
+    #mainPage {
+        display: none;
+        max-width: 700px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    table th, table td {
+        padding: 10px;
+        text-align: center;
+        border-bottom: 1px solid #ddd;
+    }
+    .delete-btn {
+        background: #dc3545;
+        color: white;
+        padding: 5px 10px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .delete-btn:hover {
+        background: #b02a37;
+    }
+    .actionCell {
+    text-align: center;
+}
+
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginBox">
+    <h2>Techno Card Login</h2>
+
+    <label>Username</label>
+    <input type="text" id="username" placeholder="Enter username">
+
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Enter password">
+
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- MAIN APPLICATION PAGE -->
+<div id="mainPage">
+    <h2>Techno Card</h2>
+
+    <label>Student Name</label>
+<input type="text" id="studentName" placeholder="Enter name">
+
+<label>Subject</label>
+<select id="subject">
+    <option value="">-- Select Subject --</option>
+    <option>Inquiries, Investigation and Immersion</option>
+    <option>Filipino</option>
+    <option>Entrepreneurship</option>
+    <option>Work Immersion</option>
+    <option>Physical Education and Health 4</option>
+    <option>Java Programming (NCIII)</option>
+</select>
+
+<label>Score (0–100)</label>
+<input type="number" id="score" placeholder="Enter score">
+
+<button id="addBtn" onclick="addRecord()">Add Record</button>
+
+
+
+    <table>
+    <thead>
+        <tr>
+            <th>Student Name</th>
+            <th>Subject</th>
+            <th>Score</th>
+            <th>Description</th>
+            <th>Remarks</th>
+            <th id="actionHeader">Action</th>
+
+        </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+</table>
+
+</div>
+
+<div id="generalAverageBox" style="margin-top:20px; text-align:center;">
+    <h3>General Average</h3>
+    <p id="genAvg">--</p>
+    <p id="genDesc"></p>
+    <p id="genRemark"></p>
+</div>
+
+<script>
+let userRole = ""; // teacher or student
+
+function login() {
+    let user = document.getElementById("username").value;
+    let pass = document.getElementById("password").value;
+
+    if (user === "Teachers" && pass === "Deped123") {
+        userRole = "teacher";
+    } 
+    else if (user === "Student" && pass === "Student123") {
+        userRole = "student";
+    } 
+    else {
+        alert("Incorrect username or password.");
+        return;
+    }
+
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("mainPage").style.display = "block";
+
+    // Student view restrictions
+    if (userRole === "student") {
+        document.getElementById("addBtn").style.display = "none";
+        document.getElementById("actionHeader").style.display = "none";
+    }
+}
+
+function getGradeDetails(score) {
+    if (score >= 90) return { desc: "Outstanding", remark: "Passed" };
+    if (score >= 85) return { desc: "Very Satisfactory", remark: "Passed" };
+    if (score >= 80) return { desc: "Satisfactory", remark: "Passed" };
+    if (score >= 75) return { desc: "Fairly Satisfactory", remark: "Passed" };
+    return { desc: "Did Not Meet Expectations", remark: "Failed" };
+}
+function computeGeneralAverage() {
+    let rows = document.querySelectorAll("#tableBody tr");
+    if (rows.length === 0) {
+        document.getElementById("genAvg").textContent = "--";
+        document.getElementById("genDesc").textContent = "";
+        document.getElementById("genRemark").textContent = "";
+        return;
+    }
+
+    let total = 0;
+    rows.forEach(row => {
+        total += Number(row.children[2].textContent); // score column
+    });
+
+    let average = Math.round(total / rows.length);
+    let gradeInfo = getGradeDetails(average);
+
+    document.getElementById("genAvg").textContent = average;
+    document.getElementById("genDesc").textContent = gradeInfo.desc;
+    document.getElementById("genRemark").textContent = gradeInfo.remark;
+}
+function addRecord() {
+    let name = document.getElementById("studentName").value.trim();
+    let subject = document.getElementById("subject").value;
+    let scoreInput = document.getElementById("score").value;
+
+    if (name === "" || subject === "" || scoreInput === "") {
+        alert("Please fill in all fields.");
+        return;
+    }
+
+    let score = Number(scoreInput);
+    if (score < 0 || score > 100) {
+        alert("Score must be between 0 and 100.");
+        return;
+    }
+
+    let grade = getGradeDetails(score);
+    let table = document.getElementById("tableBody");
+
+    let row = document.createElement("tr");
+    row.innerHTML = `
+        <td>${name}</td>
+        <td>${subject}</td>
+        <td>${score}</td>
+        <td>${grade.desc}</td>
+        <td>${grade.remark}</td>
+        <td class="actionCell">
+            <button class="delete-btn" onclick="deleteRow(this)">Delete</button>
+        </td>
+    `
+
+    table.appendChild(row);
+
+    document.getElementById("studentName").value = "";
+    document.getElementById("subject").value = "";
+    document.getElementById("score").value = "";
+}
+
+function deleteRow(btn) {
+    btn.closest("tr").remove();
+    computeGeneralAverage();
+}
+
+</script>
